@@ -120,12 +120,14 @@ private:
 
 
 public:
+    using ItemsType = vector<CComVariant>;
+
     constexpr auto &GetItems() const & noexcept
     {
         return this->items;
     }
 
-    constexpr void SetItems(vector<CComVariant> new_items) noexcept
+    constexpr void SetItems(ItemsType new_items) noexcept
     {
         auto lock = scoped_lock(this->GetObjectMutex());
         this->items = move(new_items);
@@ -138,7 +140,7 @@ protected:
     }
 
 private:
-    vector<CComVariant> items;
+    ItemsType items;
 
 
 public:
