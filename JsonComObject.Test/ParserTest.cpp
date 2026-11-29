@@ -127,6 +127,19 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonNumberTest, ParserTestFixture)
     BOOST_TEST(V_R8(&var_number3) == 123.5);
 }
 
+BOOST_FIXTURE_TEST_CASE(ParseJsonObjectTest, ParserTestFixture)
+{
+    auto parser = CComPtr<IJsonParser>();
+    BOOST_TEST_REQUIRE(!FAILED(parser.CoCreateInstance(CLSID_JsonParser, nullptr)));
+    ATLASSERT(parser != nullptr);
+
+    auto var_object1 = CComVariant();
+    BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"({"key1": "value1", "key2": "value2"})")), &var_object1)));
+    BOOST_TEST_REQUIRE(V_VT(&var_object1) == VT_DISPATCH);
+
+    // TODO: Add more tests for parsing JSON objects, including nested objects and error cases.
+}
+
 BOOST_FIXTURE_TEST_CASE(ParseJsonArrayTest, ParserTestFixture)
 {
     auto parser = CComPtr<IJsonParser>();
