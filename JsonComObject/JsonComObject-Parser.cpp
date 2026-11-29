@@ -277,10 +277,12 @@ private:
             THROW_IF_FAILED(key.ChangeType(VT_BSTR));
             THROW_HR_IF(E_UNEXPECTED, V_VT(&key) != VT_BSTR);
             keys.push_back(key);
+            THROW_HR_IF(E_FAIL, cursor.done());
 
             auto key_str = wstring(V_BSTR(&key), ::SysStringLen(V_BSTR(&key)));
             auto [iter, inserted] = values.try_emplace(move(key_str), this->ParseJsonValue(cursor));
             THROW_HR_IF(DISP_E_BADINDEX, !inserted);
+            THROW_HR_IF(E_FAIL, cursor.done());
         }
         cursor.next();
 
