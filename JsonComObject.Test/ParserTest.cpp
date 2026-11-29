@@ -148,8 +148,18 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonObjectTest, ParserTestFixture)
     BOOST_TEST(!FAILED(json_object1->get_Item(CComBSTR(OLESTR("key1")), &item1)));
     BOOST_TEST(V_VT(&item1) == VT_BSTR);
     BOOST_TEST(string_view(CW2A(V_BSTR(&item1))) == "value1");
+    item1.Clear();
 
-    // TODO: Add tests for enumerating the keys of the parsed JSON object.
+    auto enumerator1 = CComPtr<IEnumVARIANT>();
+    BOOST_TEST(!FAILED(json_object1->get__NewEnum(&enumerator1)));
+    BOOST_TEST(!FAILED(enumerator1->Next(1, &item1, nullptr)));
+    BOOST_TEST(V_VT(&item1) == VT_BSTR);
+    BOOST_TEST(string_view(CW2A(V_BSTR(&item1))) == "key1");
+    item1.Clear();
+    BOOST_TEST(!FAILED(enumerator1->Next(1, &item1, nullptr)));
+    BOOST_TEST(V_VT(&item1) == VT_BSTR);
+    BOOST_TEST(string_view(CW2A(V_BSTR(&item1))) == "key2");
+    item1.Clear();
 
     auto var_object2 = CComVariant();
     BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"({"key1": {}})")), &var_object2)));
@@ -192,6 +202,12 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonArrayTest, ParserTestFixture)
     THROW_IF_FAILED(item1.ChangeType(VT_I8));
     BOOST_TEST(V_VT(&item1) == VT_I8);
     BOOST_TEST(V_I8(&item1) == 1);
+    item1.Clear();
+    BOOST_TEST(!FAILED(enumerator1->Next(1, &item1, nullptr)));
+    THROW_IF_FAILED(item1.ChangeType(VT_I8));
+    BOOST_TEST(V_VT(&item1) == VT_I8);
+    BOOST_TEST(V_I8(&item1) == 2);
+    item1.Clear();
 
     auto var_array2 = CComVariant();
     BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"([[], []])")), &var_array2)));
