@@ -364,3 +364,8 @@ FodyWeavers.xsd
 
 # Vcpkg
 vcpkg_installed/
+
+###
+*-SetupFiles/
+*-backups/
+*-cache/
