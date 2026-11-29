@@ -81,6 +81,7 @@ using std::vector;
 export module JsonComObject:Parser;
 
 import :Array;
+import :Object;
 
 namespace JsonComObject
 {
@@ -268,14 +269,14 @@ private:
         cursor.next();
         THROW_HR_IF(E_FAIL, cursor.done());
 
-        auto keys = vector<CComBSTR>();
-        auto values = unordered_map<wstring, CComVariant, hash<wstring_view>, equal_to<>>();
+        auto keys = CJsonObject::KeysType();
+        auto values = CJsonObject::ValueMapType();
         while (cursor.current().event_type() != end_object)
         {
             auto key = this->ParseJsonValue(cursor);
             THROW_IF_FAILED(key.ChangeType(VT_BSTR));
             THROW_HR_IF(E_UNEXPECTED, V_VT(&key) != VT_BSTR);
-            keys.push_back(CComBSTR(gsl::narrow<int>(::SysStringLen(V_BSTR(&key))), V_BSTR(&key)));
+            keys.push_back(key);
 
             auto key_str = wstring(V_BSTR(&key), ::SysStringLen(V_BSTR(&key)));
             auto [iter, inserted] = values.try_emplace(move(key_str), this->ParseJsonValue(cursor));
@@ -283,9 +284,15 @@ private:
         }
         cursor.next();
 
-        // TODO: Implement a COM object that implements IJsonObject and populate it with the parsed keys and values.
+        auto object = CComPtr<IJsonObject>();
+        THROW_IF_FAILED(CJsonObject::CreateInstance(nullptr, &object));
 
-        return CComVariant(); // Placeholder return value
+        const auto &com_object = dynamic_cast<CJsonObject *>(static_cast<IJsonObject *>(object));
+        THROW_HR_IF_NULL(E_UNEXPECTED, com_object);
+        com_object->SetKeys(move(keys));
+        com_object->SetValues(move(values));
+
+        return CComVariant(object);
     }
 
     auto ParseArray(wjson_string_cursor &cursor) const -> CComVariant
@@ -298,7 +305,7 @@ private:
         cursor.next();
         THROW_HR_IF(E_FAIL, cursor.done());
 
-        auto items =vector<CComVariant>();
+        auto items = CJsonArray::ItemsType();
         while (cursor.current().event_type() != end_array)
         {
             items.push_back(this->ParseJsonValue(cursor));
