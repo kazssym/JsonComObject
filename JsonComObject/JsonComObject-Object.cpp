@@ -180,16 +180,15 @@ public:
         RETURN_HR_IF_NULL(E_POINTER, key);
         RETURN_HR_IF_NULL(E_POINTER, result);
 
-        try
-        {
-            ::VariantInit(result);
-            RETURN_IF_FAILED(::VariantCopy(result, &this->GetValues().at(wstring_view(key, ::SysStringLen(key)))));
-            return S_OK;
-        }
-        catch (const out_of_range &)
+        auto found = this->GetValues().find(wstring_view(key, ::SysStringLen(key)));
+        if (found == this->GetValues().end())
         {
             RETURN_HR(DISP_E_BADINDEX);
         }
+
+        ::VariantInit(result);
+        RETURN_IF_FAILED(::VariantCopy(result, &found->second));
+        return S_OK;
     }
 
     auto get__NewEnum(IEnumVARIANT **const result) -> HRESULT override
