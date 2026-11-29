@@ -183,7 +183,7 @@ public:
         try
         {
             ::VariantInit(result);
-            RETURN_IF_FAILED(::VariantCopy(result, &this->GetValues().at(key)));
+            RETURN_IF_FAILED(::VariantCopy(result, &this->GetValues().at(wstring_view(key, ::SysStringLen(key)))));
             return S_OK;
         }
         catch (const out_of_range &)
