@@ -73,10 +73,10 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonTest, ParserTestFixture)
     BOOST_TEST_REQUIRE(!FAILED(parser.CoCreateInstance(CLSID_JsonParser, nullptr)));
     ATLASSERT(parser != nullptr);
 
-    BOOST_TEST(parser->ParseJson(CComBSTR(), nullptr) == E_INVALIDARG);
+    BOOST_TEST(parser->ParseJson(CComBSTR(), nullptr) == E_POINTER);
 
     auto var1 = CComVariant();
-    BOOST_TEST(parser->ParseJson(CComBSTR(), &var1) == E_INVALIDARG);
+    BOOST_TEST(parser->ParseJson(CComBSTR(), &var1) == E_POINTER);
 
     auto var_null = CComVariant();
     BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR("null")), &var_null)));
@@ -127,6 +127,51 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonNumberTest, ParserTestFixture)
     BOOST_TEST(V_R8(&var_number3) == 123.5);
 }
 
+BOOST_FIXTURE_TEST_CASE(ParseJsonObjectTest, ParserTestFixture)
+{
+    auto parser = CComPtr<IJsonParser>();
+    BOOST_TEST_REQUIRE(!FAILED(parser.CoCreateInstance(CLSID_JsonParser, nullptr)));
+    ATLASSERT(parser != nullptr);
+
+    auto var_object1 = CComVariant();
+    BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"({"key1": "value1", "key2": "value2"})")), &var_object1)));
+    BOOST_TEST_REQUIRE(V_VT(&var_object1) == VT_DISPATCH);
+
+    auto json_object1 = CComPtr<IJsonObject>();
+    BOOST_TEST_REQUIRE(!FAILED(V_DISPATCH(&var_object1)->QueryInterface(&json_object1)));
+
+    auto count1 = LONG();
+    BOOST_TEST(!FAILED(json_object1->get_Count(&count1)));
+    BOOST_TEST(count1 == 2);
+
+    auto item1 = CComVariant();
+    BOOST_TEST(!FAILED(json_object1->get_Item(CComBSTR(OLESTR("key1")), &item1)));
+    BOOST_TEST(V_VT(&item1) == VT_BSTR);
+    BOOST_TEST(string_view(CW2A(V_BSTR(&item1))) == "value1");
+    item1.Clear();
+
+    auto enumerator1 = CComPtr<IEnumVARIANT>();
+    BOOST_TEST(!FAILED(json_object1->get__NewEnum(&enumerator1)));
+    BOOST_TEST(!FAILED(enumerator1->Next(1, &item1, nullptr)));
+    BOOST_TEST(V_VT(&item1) == VT_BSTR);
+    BOOST_TEST(string_view(CW2A(V_BSTR(&item1))) == "key1");
+    item1.Clear();
+    BOOST_TEST(!FAILED(enumerator1->Next(1, &item1, nullptr)));
+    BOOST_TEST(V_VT(&item1) == VT_BSTR);
+    BOOST_TEST(string_view(CW2A(V_BSTR(&item1))) == "key2");
+    item1.Clear();
+
+    auto var_object2 = CComVariant();
+    BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"({"key1": {}})")), &var_object2)));
+    BOOST_TEST_REQUIRE(V_VT(&var_object2) == VT_DISPATCH);
+
+    auto var_object3 = CComVariant();
+    BOOST_TEST(parser->ParseJson(CComBSTR(OLESTR(R"({)")), &var_object3) == DISP_E_EXCEPTION);
+
+    auto var_object4 = CComVariant();
+    BOOST_TEST(parser->ParseJson(CComBSTR(OLESTR(R"(})")), &var_object4) == DISP_E_EXCEPTION);
+}
+
 BOOST_FIXTURE_TEST_CASE(ParseJsonArrayTest, ParserTestFixture)
 {
     auto parser = CComPtr<IJsonParser>();
@@ -137,7 +182,7 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonArrayTest, ParserTestFixture)
     BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"([1, 2, 3])")), &var_array1)));
     BOOST_TEST_REQUIRE(V_VT(&var_array1) == VT_DISPATCH);
 
-    CComPtr<IJsonArray> json_array1;
+    auto json_array1 = CComPtr<IJsonArray>();
     BOOST_TEST_REQUIRE(!FAILED(V_DISPATCH(&var_array1)->QueryInterface(&json_array1)));
 
     auto count1 = LONG();
@@ -157,6 +202,12 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonArrayTest, ParserTestFixture)
     THROW_IF_FAILED(item1.ChangeType(VT_I8));
     BOOST_TEST(V_VT(&item1) == VT_I8);
     BOOST_TEST(V_I8(&item1) == 1);
+    item1.Clear();
+    BOOST_TEST(!FAILED(enumerator1->Next(1, &item1, nullptr)));
+    THROW_IF_FAILED(item1.ChangeType(VT_I8));
+    BOOST_TEST(V_VT(&item1) == VT_I8);
+    BOOST_TEST(V_I8(&item1) == 2);
+    item1.Clear();
 
     auto var_array2 = CComVariant();
     BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"([[], []])")), &var_array2)));

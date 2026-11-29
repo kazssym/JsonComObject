@@ -34,6 +34,7 @@ module;
 export module JsonComObject;
 
 export import :Array;
+export import :Object;
 export import :Parser;
 
 namespace JsonComObject
