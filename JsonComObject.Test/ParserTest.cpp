@@ -137,7 +137,28 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonObjectTest, ParserTestFixture)
     BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"({"key1": "value1", "key2": "value2"})")), &var_object1)));
     BOOST_TEST_REQUIRE(V_VT(&var_object1) == VT_DISPATCH);
 
-    // TODO: Add more tests for parsing JSON objects, including nested objects and error cases.
+    auto json_object1 = CComPtr<IJsonObject>();
+    BOOST_TEST_REQUIRE(!FAILED(V_DISPATCH(&var_object1)->QueryInterface(&json_object1)));
+
+    auto count1 = LONG();
+    BOOST_TEST(!FAILED(json_object1->get_Count(&count1)));
+
+    auto item1 = CComVariant();
+    BOOST_TEST(!FAILED(json_object1->get_Item(CComBSTR(OLESTR("key1")), &item1)));
+    BOOST_TEST(V_VT(&item1) == VT_BSTR);
+    BOOST_TEST(string_view(CW2A(V_BSTR(&item1))) == "value1");
+
+    // TODO: Add tests for enumerating the keys of the parsed JSON object.
+
+    auto var_object2 = CComVariant();
+    BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"({"key1": {}})")), &var_object2)));
+    BOOST_TEST_REQUIRE(V_VT(&var_object2) == VT_DISPATCH);
+
+    auto var_object3 = CComVariant();
+    BOOST_TEST(parser->ParseJson(CComBSTR(OLESTR(R"({)")), &var_object3) == DISP_E_EXCEPTION);
+
+    auto var_object4 = CComVariant();
+    BOOST_TEST(parser->ParseJson(CComBSTR(OLESTR(R"(})")), &var_object4) == DISP_E_EXCEPTION);
 }
 
 BOOST_FIXTURE_TEST_CASE(ParseJsonArrayTest, ParserTestFixture)
@@ -150,7 +171,7 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonArrayTest, ParserTestFixture)
     BOOST_TEST_REQUIRE(!FAILED(parser->ParseJson(CComBSTR(OLESTR(R"([1, 2, 3])")), &var_array1)));
     BOOST_TEST_REQUIRE(V_VT(&var_array1) == VT_DISPATCH);
 
-    CComPtr<IJsonArray> json_array1;
+    auto json_array1 = CComPtr<IJsonArray>();
     BOOST_TEST_REQUIRE(!FAILED(V_DISPATCH(&var_array1)->QueryInterface(&json_array1)));
 
     auto count1 = LONG();
