@@ -142,6 +142,7 @@ BOOST_FIXTURE_TEST_CASE(ParseJsonObjectTest, ParserTestFixture)
 
     auto count1 = LONG();
     BOOST_TEST(!FAILED(json_object1->get_Count(&count1)));
+    BOOST_TEST(count1 == 2);
 
     auto item1 = CComVariant();
     BOOST_TEST(!FAILED(json_object1->get_Item(CComBSTR(OLESTR("key1")), &item1)));
