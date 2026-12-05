@@ -75,7 +75,7 @@ jobs:
       run: |
         msbuild /m /p:Platform=x64 /p:Configuration=${{ env.BUILD_CONFIGURATION }} ${{ env.SOLUTION_FILE_PATH }}
 
-    - uses: caphyon/advinst-github-action@v2
+    - uses: caphyon/advinst-github-action@v2.0.3
       with:
         aip-path: ${{ github.workspace }}/JsonComObject.Setup/JsonComObject.Setup.aip
         aip-build-name: DefaultBuild
