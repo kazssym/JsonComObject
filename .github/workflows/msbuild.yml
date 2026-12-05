@@ -79,7 +79,6 @@ jobs:
       with:
         aip-path: ${{ github.workspace }}/JsonComObject.Setup/JsonComObject.Setup.aip
         aip-build-name: DefaultBuild
-        aip-output-dir: ${{ github.workspace }}/setup
         aip-commands: |
           SetVersion 1.0.0
 
