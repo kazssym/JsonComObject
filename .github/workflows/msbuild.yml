@@ -75,6 +75,11 @@ jobs:
       run: |
         msbuild /m /p:Platform=x64 /p:Configuration=${{ env.BUILD_CONFIGURATION }} ${{ env.SOLUTION_FILE_PATH }}
 
+    - name: Run tests
+      working-directory: ${{ github.workspace }}/x64/${{ env.BUILD_CONFIGURATION }}
+      run: |
+        ./JsonComObject.Test
+
     - uses: caphyon/advinst-github-action@v2.0.3
       with:
         aip-path: ${{ github.workspace }}/JsonComObject.Setup/JsonComObject.Setup.aip
@@ -86,8 +91,3 @@ jobs:
       with:
         path: ${{ github.workspace }}/out/msi/*.msi
         archive: false
-
-    - name: Run tests
-      working-directory: ${{ github.workspace }}/x64/${{ env.BUILD_CONFIGURATION }}
-      run: |
-        ./JsonComObject.Test
