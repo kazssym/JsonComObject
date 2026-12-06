@@ -25,7 +25,7 @@ Objects support key-based item access, a count, and `IEnumVARIANT` enumeration o
 
 Parser, object, and array COM objects expose `IAgileObject`; their public automation interfaces also expose `IDispatch` and `ISupportErrorInfo`.
 
-JSON syntax errors reported by `jsoncons` are returned as `DISP_E_EXCEPTION` with error information. Duplicate object keys and invalid array indexes return `DISP_E_BADINDEX`; other failures return their corresponding COM HRESULT. Parsed objects and arrays are read-only.
+JSON syntax errors reported by `jsoncons` are returned as `DISP_E_EXCEPTION` with error information. Duplicate object keys return `DISP_E_BADINDEX`, and invalid array indexes return `E_INVALIDARG`; other failures return their corresponding COM HRESULT. Parsed objects and arrays are read-only.
 
 The public COM contracts are defined in `JsonComObject/JsonComObject.idl`. The DLL is implemented with C++23 modules and ATL, and parser functionality uses `jsoncons`.
 
