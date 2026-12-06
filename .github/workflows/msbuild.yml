@@ -84,7 +84,8 @@ jobs:
 
     - uses: actions/upload-artifact@v7
       with:
-        path: ${{ github.workspace }}/x64/${{ env.BUILD_CONFIGURATION }}
+        path: ${{ github.workspace }}/out/msi/*.msi
+        archive: false
 
     - name: Run tests
       working-directory: ${{ github.workspace }}/x64/${{ env.BUILD_CONFIGURATION }}
