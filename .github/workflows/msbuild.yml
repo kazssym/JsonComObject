@@ -80,7 +80,7 @@ jobs:
         aip-path: ${{ github.workspace }}/JsonComObject.Setup/JsonComObject.Setup.aip
         aip-build-name: DefaultBuild
         aip-commands: |
-          SetVersion 1.0.0
+          SetVersion 1.0.${{ github.run_number }}
 
     - uses: actions/upload-artifact@v7
       with:
