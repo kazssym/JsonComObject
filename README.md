@@ -1,8 +1,10 @@
 # JsonComObject
 
+[![MSBuild](https://github.com/kazssym/JsonComObject/actions/workflows/msbuild.yml/badge.svg)](https://github.com/kazssym/JsonComObject/actions/workflows/msbuild.yml)
+
 A small Windows COM/ATL in-process server that parses JSON and exposes the result as automation-friendly COM values. It targets legacy Windows applications and automation hosts that do not provide native JSON support.
 
-**Status:** Early development. Scalar values and arrays are implemented; JSON objects are not implemented yet.
+**Status:** Early development. The parser supports all standard JSON value types, including objects and arrays; the COM API is still evolving and is not yet a stable public contract.
 
 ## Current progress
 
@@ -16,11 +18,14 @@ A small Windows COM/ATL in-process server that parses JSON and exposes the resul
 | Negative integer | `VT_I8` |
 | Non-negative integer | `VT_UI8` |
 | Floating-point number | `VT_R8` |
+| Object | `VT_DISPATCH` exposing `IJsonObject` |
 | Array | `VT_DISPATCH` exposing `IJsonArray` |
 
-Arrays support indexed item access, a count, nested arrays, and `IEnumVARIANT` enumeration. Parser and array COM objects expose `IAgileObject`, `IDispatch`, and `ISupportErrorInfo`.
+Objects support key-based item access, a count, and `IEnumVARIANT` enumeration of their keys. Arrays support zero-based indexed item access, a count, and `IEnumVARIANT` enumeration of their values. Objects and arrays can be nested in any combination.
 
-JSON syntax errors reported by `jsoncons` are returned as `DISP_E_EXCEPTION` with error information; other unsupported or internal failures return their corresponding COM HRESULT.
+Parser, object, and array COM objects expose `IAgileObject`; their public automation interfaces also expose `IDispatch` and `ISupportErrorInfo`.
+
+JSON syntax errors reported by `jsoncons` are returned as `DISP_E_EXCEPTION` with error information. Duplicate object keys return `DISP_E_BADINDEX`, and invalid array indexes return `E_INVALIDARG`; other failures return their corresponding COM HRESULT. Parsed objects and arrays are read-only.
 
 The public COM contracts are defined in `JsonComObject/JsonComObject.idl`. The DLL is implemented with C++23 modules and ATL, and parser functionality uses `jsoncons`.
 
@@ -43,6 +48,8 @@ Set-Location x64\Release
 
 Both `x64` and `Win32` configurations are defined. `JsonComObject.Setup` is an Advanced Installer packaging project and is not part of the normal solution build.
 
-## Project status
+The GitHub Actions workflow builds and tests the `x64` Release configuration, then builds and uploads an MSI installer. The Advanced Installer project is exercised in CI rather than by the normal solution build.
 
-The API is still evolving and is not yet a stable public contract. The current tests cover type-library loading, COM interface exposure, scalar parsing, arrays, enumeration, and malformed array input.
+## Test coverage
+
+The Boost.Test suite covers type-library loading, COM interface exposure, scalar parsing, nested objects and arrays, item access, key/value enumeration, and malformed object and array input. The current test run is reported by the MSBuild workflow badge above.
